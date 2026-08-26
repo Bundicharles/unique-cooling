@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+# Block admin and API areas
+Disallow: /admin/
+Disallow: /api/
+
+# Block temp/backup files
+Disallow: /*.sql$
+Disallow: /*.txt$
+Disallow: /*.zip$
+
+# Crawl delay for polite bots
+Crawl-delay: 10
+
+# Sitemap location
+Sitemap: http://uniquecoolingexperts.co.ke/sitemap.xml

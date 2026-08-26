@@ -1,0 +1,89 @@
+RewriteEngine On
+
+# Force HTTPS (uncomment on live server)
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Redirect www to non-www
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+# Serve existing files and directories directly - prevents rewrite loops
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Redirect index.php to root
+RewriteRule ^index\.php$ - [L]
+
+# SEO: Redirect trailing slash URLs to non-trailing slash (except root)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ $1 [L,R=301]
+
+# Page routes
+RewriteRule ^about/?$ about.php [L,QSA]
+RewriteRule ^services/([^/]+)/?$ service.php?slug=$1 [L,QSA]
+RewriteRule ^services/?$ services.php [L,QSA]
+RewriteRule ^solutions/?$ solutions.php [L,QSA]
+RewriteRule ^shop/?$ shop.php [L,QSA]
+RewriteRule ^gallery/?$ gallery.php [L,QSA]
+RewriteRule ^blog/?$ blog.php [L,QSA]
+RewriteRule ^contact/?$ contact.php [L,QSA]
+RewriteRule ^privacy/?$ static.php?page=privacy [L,QSA]
+RewriteRule ^terms/?$ static.php?page=terms [L,QSA]
+
+# Blog post routes (more specific rules first)
+RewriteRule ^blog/page/([0-9]+)/?$ blog.php?page=$1 [L,QSA]
+RewriteRule ^blog/([^/]+)/?$ blog-post.php?slug=$1 [L,QSA]
+RewriteRule ^blog/?$ blog.php [L,QSA]
+
+# Product routes
+RewriteRule ^product/([^/]+)/?$ product.php?slug=$1 [L,QSA]
+
+# Project routes
+RewriteRule ^project/([^/]+)/?$ project.php?slug=$1 [L,QSA]
+
+# Admin routes
+RewriteRule ^admin/?$ admin/index.php [L,QSA]
+RewriteRule ^admin/([^/]+)/?$ admin/$1.php [L,QSA]
+
+# WordPress fallback compatibility (404 for direct access)
+RewriteRule ^wp-(content|includes|admin)/ - [F,L]
+
+# Enable compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/plain text/css application/json application/javascript text/xml application/xml text/javascript
+</IfModule>
+
+# Browser caching
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpg "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/gif "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresDefault "access plus 2 days"
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-XSS-Protection "1; mode=block"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Block access to sensitive files
+<FilesMatch "(^#.*#|\.(bak|config|dist|fla|inc|ini|log|psd|sh|sql|sw[op])|~)$">
+  Require all denied
+</FilesMatch>
+
+<Files "deploy.sql">
+  Require all denied
+</Files>
